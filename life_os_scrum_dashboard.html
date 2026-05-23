@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFE-OS Scrum Dashboard</title>
+<style>
+:root {
+  --bg0: #080b0f; --bg1: #0d1117; --bg2: #131922; --bg3: #1a2233;
+  --bd: #1e2d47; --bda: #2a3f6a;
+  --t0: #c9d5ea; --t1: #7a8eaa; --t2: #3a4f6a;
+  --blue: #3a7bd5; --green: #2ecc71; --yellow: #e6b800;
+  --red: #e74c3c; --purple: #8e44ad; --cyan: #17a589;
+  --s-bl: #243048; --s-tr: #0d3050; --s-ir: #4a3a00; --s-rv: #0d3d20; --s-bk: #4a1a18;
+  --r: 2px; --ease: 100ms ease;
+  --mono: 'Consolas','Monaco','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg0);color:var(--t0);font-family:var(--mono);font-size:13px;line-height:1.5;min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg0)}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--bda)}
+
+/* HEADER */
+.hdr{background:var(--bg1);border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:100}
+.hdr-l{display:flex;align-items:center;gap:10px}
+.logo{font-size:10px;letter-spacing:3px;color:var(--t1);text-transform:uppercase}.logo b{color:var(--blue)}
+.hdr-title{font-size:14px;font-weight:bold;letter-spacing:1px}
+.hdr-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:5px;background:var(--bg2);border:1px solid var(--bd);padding:3px 9px;border-radius:var(--r);font-size:11px;color:var(--t1)}
+.chip label{color:var(--t2);font-size:10px}
+.chip input,.chip select{background:transparent;border:none;color:var(--t0);font-family:var(--mono);font-size:11px;outline:none;cursor:pointer}
+.chip input[type=date]{width:110px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.save-lbl{font-size:10px;color:var(--t2)}
+
+/* NAV */
+.nav{background:var(--bg1);border-bottom:1px solid var(--bd);padding:0 20px;display:flex;overflow-x:auto;gap:0}
+.nb{background:none;border:none;border-bottom:2px solid transparent;color:var(--t1);font-family:var(--mono);font-size:10px;padding:9px 14px;cursor:pointer;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;transition:var(--ease)}
+.nb:hover{color:var(--t0)}.nb.on{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* MAIN */
+.main{padding:20px;flex:1}
+.sec{display:none}.sec.on{display:block}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:9px;border-bottom:1px solid var(--bd)}
+.st{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--t1)}.st span{color:var(--blue)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:14px}
+.cl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:2px;margin-bottom:5px}
+.cv{font-size:26px;font-weight:bold}
+.cs{font-size:11px;color:var(--t1);margin-top:3px}
+
+/* GRIDS */
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1200px){.g6{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.g6{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.g6,.g3,.g2{grid-template-columns:1fr}}
+
+/* BUTTONS */
+.btn{background:var(--bg2);border:1px solid var(--bda);color:var(--t0);font-family:var(--mono);font-size:10px;padding:5px 11px;cursor:pointer;border-radius:var(--r);transition:var(--ease);text-transform:uppercase;letter-spacing:1px}
+.btn:hover{background:var(--bg3);border-color:var(--blue);color:var(--blue)}
+.btn-p{background:var(--blue);border-color:var(--blue);color:#fff}.btn-p:hover{background:#2a5fb5;color:#fff}
+.btn-d{border-color:var(--red);color:var(--red)}.btn-d:hover{background:rgba(231,76,60,.1)}
+.btn-s{border-color:var(--green);color:var(--green)}.btn-s:hover{background:rgba(46,204,113,.1)}
+.bg{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+
+/* PROGRESS */
+.pbw{background:var(--bg1);border:1px solid var(--bd);border-radius:var(--r);height:7px;overflow:hidden;margin:7px 0}
+.pbf{height:100%;background:var(--blue);border-radius:var(--r);transition:width .3s ease}
+.pbf.done{background:var(--green)}.pbf.crit{background:var(--red)}
+
+/* SCRUM BOARD */
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:1100px){.board{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.board{grid-template-columns:1fr 1fr}}
+.bcol{background:var(--bg1);border:1px solid var(--bd);border-radius:var(--r);padding:10px;min-height:280px}
+.bch{font-size:9px;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.bcc{background:var(--bg2);border:1px solid var(--bd);width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px}
+.bcard{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:9px;margin-bottom:7px;cursor:default}
+.bcard:hover{border-color:var(--bda)}
+.bc-layer{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.bc-name{font-size:12px;word-break:break-word}
+.bc-ver{font-size:10px;color:var(--t1);margin-top:3px}
+.bc-next{font-size:10px;color:var(--t2);border-top:1px solid var(--bd);margin-top:6px;padding-top:5px}
+.bc-sel{background:var(--bg1);border:1px solid var(--bd);color:var(--t1);font-family:var(--mono);font-size:10px;padding:3px 4px;border-radius:var(--r);width:100%;margin-top:7px;cursor:pointer}
+.col-bl .bch{color:#8aabcc}.col-tr .bch{color:#6ab3d5}.col-ir .bch{color:var(--yellow)}.col-rv .bch{color:#7dcea0}.col-bk .bch{color:#f1948a}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--bg1);border:1px solid var(--bd);padding:7px 9px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--t1);white-space:nowrap}
+td{border:1px solid var(--bd);padding:5px 9px;vertical-align:top}
+tr:hover td{background:var(--bg3)}
+.te{background:transparent;border:none;color:var(--t0);font-family:var(--mono);font-size:12px;width:100%;outline:none;padding:2px 3px;min-width:80px}
+.te:focus{background:var(--bg1);border:1px solid var(--bda)}
+.ts{background:var(--bg2);border:1px solid var(--bd);color:var(--t0);font-family:var(--mono);font-size:11px;padding:2px 4px;border-radius:var(--r)}
+.dx{background:none;border:none;color:var(--t2);cursor:pointer;font-size:15px;padding:1px 5px}.dx:hover{color:var(--red)}
+
+/* FILTER */
+.fb{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap;align-items:center}
+.fb input,.fb select{background:var(--bg2);border:1px solid var(--bd);color:var(--t0);font-family:var(--mono);font-size:11px;padding:5px 9px;border-radius:var(--r);outline:none}
+.fb input:focus,.fb select:focus{border-color:var(--bda)}
+
+/* FORM */
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:10px;color:var(--t1);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.fc{width:100%;background:var(--bg2);border:1px solid var(--bd);color:var(--t0);font-family:var(--mono);font-size:12px;padding:7px 11px;border-radius:var(--r);outline:none;transition:var(--ease)}
+.fc:focus{border-color:var(--bda)}
+textarea.fc{min-height:75px;resize:vertical}
+
+/* CHECKLIST */
+.ci{display:flex;align-items:flex-start;gap:9px;padding:7px;border:1px solid var(--bd);border-radius:var(--r);margin-bottom:5px;background:var(--bg2)}
+.ci.ck{opacity:.5;border-color:var(--s-rv)}
+.ci input[type=checkbox]{margin-top:2px;accent-color:var(--green);cursor:pointer}
+.ci-txt{flex:1;font-size:12px}.ci-txt.ck-t{text-decoration:line-through;color:var(--t1)}
+.ci-ts{font-size:10px;color:var(--t2);white-space:nowrap}
+.ci-del{background:none;border:none;color:var(--t2);cursor:pointer;font-size:14px;padding:0 3px}.ci-del:hover{color:var(--red)}
+.air{display:flex;gap:7px;margin-top:11px}
+.air input{flex:1;background:var(--bg2);border:1px solid var(--bd);color:var(--t0);font-family:var(--mono);font-size:12px;padding:7px 11px;border-radius:var(--r);outline:none}
+.air input:focus{border-color:var(--bda)}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--bda);color:var(--t0);padding:9px 15px;border-radius:var(--r);font-size:12px;z-index:1000;display:none;animation:tin .15s ease}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* MISC */
+.hr{border:none;border-top:1px solid var(--bd);margin:14px 0}
+.mt{margin-top:14px}.mb{margin-bottom:14px}
+.td{color:var(--t2)}.ts1{color:var(--t1)}
+.tg{color:var(--green)}.tr{color:var(--red)}.ty{color:var(--yellow)}.tb{color:var(--blue)}
+canvas{border:1px solid var(--bd);border-radius:var(--r);display:block;max-width:100%}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="logo"><b>LIFE</b>-OS</div>
+    <div class="hdr-title">Scrum Dashboard</div>
+  </div>
+  <div class="hdr-r">
+    <div class="chip"><label>SPRINT&nbsp;</label><input type="text" id="hSprint" value="Sprint 01" oninput="upMeta('sprintName',this.value)"></div>
+    <div class="chip"><label>ESTADO&nbsp;</label>
+      <select id="hStatus" onchange="upMeta('systemStatus',this.value)">
+        <option value="ACTIVE">ACTIVE</option><option value="PLANNING">PLANNING</option>
+        <option value="BLOCKED">BLOCKED</option><option value="PAUSED">PAUSED</option><option value="REVIEW">REVIEW</option>
+      </select>
+    </div>
+    <div class="chip"><label>FECHA&nbsp;</label><input type="date" id="hDate" oninput="upMeta('currentDate',this.value)"></div>
+    <div class="chip"><label>v</label><span id="hVer">1.0.0</span></div>
+    <div style="display:flex;align-items:center;gap:6px"><div class="dot"></div><span class="save-lbl" id="saveLbl">SAVED</span></div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nb on"  onclick="go('exec')">Resumen</button>
+  <button class="nb"     onclick="go('scrum')">Scrum Board</button>
+  <button class="nb"     onclick="go('reg')">Doc Registry</button>
+  <button class="nb"     onclick="go('sprint')">Sprint</button>
+  <button class="nb"     onclick="go('check')">Continuidad</button>
+  <button class="nb"     onclick="go('dec')">Decisions</button>
+  <button class="nb"     onclick="go('burn')">Progreso</button>
+  <button class="nb"     onclick="go('exp')">Export</button>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- EXECUTIVE -->
+<div id="s-exec" class="sec on">
+  <div class="sh"><div class="st"><span>//</span> RESUMEN EJECUTIVO</div><div id="lastSaved" class="td" style="font-size:10px"></div></div>
+  <div id="execCards" class="g6 mb"></div>
+  <hr class="hr">
+  <div class="g2">
+    <div>
+      <div class="cl">Progreso general</div>
+      <div class="pbw"><div class="pbf" id="epb" style="width:0%"></div></div>
+      <div id="eplbl" class="ts1" style="font-size:11px;margin-top:3px"></div>
+    </div>
+    <div><div class="cl">Progreso por capa</div><div id="eLayer"></div></div>
+  </div>
+  <hr class="hr">
+  <div class="sh"><div class="st"><span>//</span> ESTADO DEL SISTEMA</div></div>
+  <div id="eSys"></div>
+</div>
+
+<!-- SCRUM BOARD -->
+<div id="s-scrum" class="sec">
+  <div class="sh"><div class="st"><span>//</span> SCRUM BOARD</div><button class="btn btn-p" onclick="addDocPrompt()">+ Documento</button></div>
+  <div class="board" id="board"></div>
+</div>
+
+<!-- DOC REGISTRY -->
+<div id="s-reg" class="sec">
+  <div class="sh"><div class="st"><span>//</span> DOCUMENT REGISTRY</div><button class="btn btn-p" onclick="addDocRow()">+ Agregar</button></div>
+  <div class="fb">
+    <span class="ts1">Filtrar:</span>
+    <input type="text" id="fTxt" placeholder="archivo, notas..." oninput="renderReg()">
+    <select id="fLayer" onchange="renderReg()">
+      <option value="">— Capa —</option>
+      <option>CORE</option><option>RUNTIME</option><option>AGENTS</option>
+      <option>PROMPT_ENGINEERING</option><option>PROJECTS</option><option>FINANCE-OS</option>
+    </select>
+    <select id="fStatus" onchange="renderReg()">
+      <option value="">— Estado —</option>
+      <option value="backlog">Backlog</option><option value="to-review">Por revisar</option>
+      <option value="in-review">En revisión</option><option value="reviewed">Revisado</option><option value="blocked">Bloqueado</option>
+    </select>
+  </div>
+  <div class="tw">
+    <table><thead><tr>
+      <th>Capa</th><th>Archivo</th><th>Ver.</th><th>Estado</th><th>Owner</th>
+      <th>F.Rev.</th><th>Decisión</th><th>Próx. Paso</th><th>Riesgo</th><th>Notas</th><th>—</th>
+    </tr></thead><tbody id="regBody"></tbody></table>
+  </div>
+</div>
+
+<!-- SPRINT -->
+<div id="s-sprint" class="sec">
+  <div class="sh"><div class="st"><span>//</span> SPRINT PLANNING</div><button class="btn btn-p" onclick="saveSprint()">Guardar</button></div>
+  <div class="g2">
+    <div>
+      <div class="fg"><label class="fl">Objetivo del Sprint</label><textarea class="fc" id="spGoal" rows="3"></textarea></div>
+      <div class="fg"><label class="fl">Definición de Terminado</label><textarea class="fc" id="spDone" rows="3"></textarea></div>
+      <div class="fg"><label class="fl">Duración</label><input class="fc" type="text" id="spDur"></div>
+      <div class="fg"><label class="fl">Prioridad</label>
+        <select class="fc" id="spPri">
+          <option value="critical">Critical</option><option value="high">High</option>
+          <option value="medium">Medium</option><option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div class="fg"><label class="fl">Entregables</label><textarea class="fc" id="spDel" rows="4"></textarea></div>
+      <div class="fg"><label class="fl">Riesgos del Sprint</label><textarea class="fc" id="spRisk" rows="3"></textarea></div>
+      <div class="fg"><label class="fl">Deuda Operacional</label><textarea class="fc" id="spDebt" rows="3"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div id="s-check" class="sec">
+  <div class="sh"><div class="st"><span>//</span> CHECKLIST DE CONTINUIDAD</div><span id="clProg" class="ts1" style="font-size:11px"></span></div>
+  <div id="clItems"></div>
+  <div class="air">
+    <input type="text" id="clNew" placeholder="Agregar ítem de continuidad..." onkeydown="if(event.key==='Enter')addCI()">
+    <button class="btn btn-p" onclick="addCI()">+ Agregar</button>
+  </div>
+</div>
+
+<!-- DECISIONS -->
+<div id="s-dec" class="sec">
+  <div class="sh"><div class="st"><span>//</span> DECISION LOG</div><button class="btn btn-p" onclick="addDecRow()">+ Decisión</button></div>
+  <div class="tw">
+    <table><thead><tr>
+      <th>Fecha</th><th>Decisión</th><th>Contexto</th><th>Impacto</th>
+      <th>Archivo</th><th>Estado</th><th>Próxima Acción</th><th>—</th>
+    </tr></thead><tbody id="decBody"></tbody></table>
+  </div>
+</div>
+
+<!-- BURNDOWN -->
+<div id="s-burn" class="sec">
+  <div class="sh"><div class="st"><span>//</span> PROGRESO &amp; BURNDOWN</div></div>
+  <div class="g2 mb">
+    <div class="card"><div class="cl">Distribución por Estado</div><canvas id="cStatus" height="200"></canvas></div>
+    <div class="card"><div class="cl">Progreso por Capa</div><canvas id="cLayer" height="200"></canvas></div>
+  </div>
+  <div class="card"><div class="cl">Burndown — Documentos Pendientes</div><canvas id="cBurn" height="180" style="width:100%"></canvas></div>
+</div>
+
+<!-- EXPORT -->
+<div id="s-exp" class="sec">
+  <div class="sh"><div class="st"><span>//</span> EXPORTACIÓN &amp; RUNTIME</div></div>
+  <div class="g3 mb">
+    <div class="card">
+      <div class="cl">Export JSON</div>
+      <div class="ts1 mb" style="font-size:12px;margin:8px 0 12px">Estado completo como JSON.</div>
+      <button class="btn btn-s" onclick="expJSON()">Export JSON</button>
+    </div>
+    <div class="card">
+      <div class="cl">Import JSON</div>
+      <div class="ts1 mb" style="font-size:12px;margin:8px 0 12px">Importa estado previo. Reemplaza actual.</div>
+      <input type="file" id="impFile" accept=".json" style="display:none" onchange="impJSON(event)">
+      <button class="btn" onclick="document.getElementById('impFile').click()">Import JSON</button>
+    </div>
+    <div class="card">
+      <div class="cl">Export Markdown</div>
+      <div class="ts1 mb" style="font-size:12px;margin:8px 0 12px">Resumen en formato Markdown.</div>
+      <button class="btn" onclick="expMD()">Export Markdown</button>
+    </div>
+  </div>
+  <div class="card mb">
+    <div class="cl" style="color:var(--red)">ZONA PELIGROSA</div>
+    <div class="ts1" style="font-size:12px;margin:8px 0 12px">Reset completo del runtime. Datos eliminados. Acción irreversible.</div>
+    <button class="btn btn-d" onclick="resetRT()">Reset Runtime</button>
+  </div>
+  <div class="card">
+    <div class="sh" style="margin-bottom:10px;padding-bottom:7px"><div class="cl">Snapshot del Estado</div><button class="btn" onclick="refreshSnap()">Refrescar</button></div>
+    <pre id="snap" style="font-size:10px;color:var(--t1);max-height:280px;overflow-y:auto;white-space:pre-wrap"></pre>
+  </div>
+</div>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// LIFE-OS SCRUM DASHBOARD v1.0.0
+// Single Source of Truth | LocalStorage | Vanilla JS
+// ============================================================
+const VER = '1.0.0';
+const KEY = 'life_os_dash_v1';
+
+// ---- UTILS ----
+function uid(){return 'i'+Math.random().toString(36).slice(2,9)+Date.now().toString(36)}
+function esc(s){if(s==null)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function now(){return new Date().toISOString().replace('T',' ').slice(0,16)}
+function today(){return new Date().toISOString().slice(0,10)}
+
+// ---- DEFAULTS ----
+const D_META={sprintName:'Sprint 01',systemStatus:'ACTIVE',currentDate:today()};
+const D_SPRINT={
+  goal:'Establecer las capas fundacionales de LIFE-OS e iniciar la implementación del runtime operacional.',
+  deliverables:'- CORE v0.1 validado (completado)\n- Estructura RUNTIME definida\n- Primer decision record creado\n- Dashboard operacional activo',
+  duration:'2 semanas',priority:'high',
+  doneDefinition:'Todas las capas fundacionales tienen estructura mínima definida y al menos un artefacto validado.',
+  risks:'- Dispersión de contexto entre sesiones\n- Falta de continuidad operacional\n- Decisiones no registradas',
+  operationalDebt:'- Registry central pendiente\n- Formato de logs no definido\n- Agentes no conectados al sistema'
+};
+const D_DOCS=[
+  {id:uid(),layer:'CORE',file:'PRINCIPIOS.md',version:'v0.1',status:'reviewed',owner:'Arquitecto Fundacional',reviewDate:'2026-05-23',decision:'Validado como contrato raíz del sistema',nextStep:'Usar como criterio de aceptación arquitectónica',risk:'Bajo',notes:'Auditoría fundacional v0.1'},
+  {id:uid(),layer:'CORE',file:'GOVERNANCE.md',version:'v0.1',status:'reviewed',owner:'Governance Layer',reviewDate:'2026-05-23',decision:'Validado — mecanismos de control definidos',nextStep:'Implementar RUNTIME/DECISIONS',risk:'Bajo',notes:'Auditoría fundacional v0.1'},
+  {id:uid(),layer:'CORE',file:'CONTEXT_GOVERNANCE.md',version:'v0.1',status:'reviewed',owner:'Context Layer',reviewDate:'2026-05-23',decision:'Validado — governance de contexto establecido',nextStep:'Aplicar en sesiones de agentes',risk:'Bajo',notes:'Auditoría fundacional v0.1'},
+  {id:uid(),layer:'CORE',file:'COGNITIVE_FRAMEWORK.md',version:'v0.1',status:'reviewed',owner:'Cognitive Layer',reviewDate:'2026-05-23',decision:'Validado — framework cognitivo establecido',nextStep:'Integrar con runtime awareness',risk:'Bajo',notes:'Auditoría fundacional v0.1'},
+  {id:uid(),layer:'CORE',file:'RUNTIME_PHILOSOPHY.md',version:'v0.1',status:'reviewed',owner:'Runtime Layer',reviewDate:'2026-05-23',decision:'Validado — filosofía runtime establecida',nextStep:'Implementar componentes de runtime',risk:'Bajo',notes:'Auditoría fundacional v0.1'},
+  {id:uid(),layer:'RUNTIME',file:'ACTIVE_CONTEXT/',version:'v0.0',status:'backlog',owner:'Runtime Layer',reviewDate:'',decision:'',nextStep:'Diseñar estructura de contexto activo',risk:'Medio',notes:''},
+  {id:uid(),layer:'RUNTIME',file:'CHECKPOINTS/',version:'v0.0',status:'backlog',owner:'Runtime Layer',reviewDate:'',decision:'',nextStep:'Definir formato de checkpoint',risk:'Medio',notes:''},
+  {id:uid(),layer:'RUNTIME',file:'DECISIONS/',version:'v0.0',status:'backlog',owner:'Governance Layer',reviewDate:'',decision:'',nextStep:'Crear primer decision record',risk:'Medio',notes:''},
+  {id:uid(),layer:'RUNTIME',file:'LOGS/',version:'v0.0',status:'backlog',owner:'Runtime Layer',reviewDate:'',decision:'',nextStep:'Definir formato de log operacional',risk:'Bajo',notes:''},
+  {id:uid(),layer:'RUNTIME',file:'SNAPSHOTS/',version:'v0.0',status:'backlog',owner:'Runtime Layer',reviewDate:'',decision:'',nextStep:'Definir criterio de snapshot permanente',risk:'Bajo',notes:''},
+  {id:uid(),layer:'AGENTS',file:'AGENT_REGISTRY.md',version:'v0.0',status:'backlog',owner:'Agent Layer',reviewDate:'',decision:'',nextStep:'Diseñar estructura del registry de agentes',risk:'Alto',notes:'Capa pendiente de inicio'},
+  {id:uid(),layer:'AGENTS',file:'AGENT_PROTOCOL.md',version:'v0.0',status:'backlog',owner:'Agent Layer',reviewDate:'',decision:'',nextStep:'Definir protocolo entrada/salida de agentes',risk:'Alto',notes:''},
+  {id:uid(),layer:'PROMPT_ENGINEERING',file:'PROMPT_FRAMEWORK.md',version:'v0.0',status:'backlog',owner:'Prompt Layer',reviewDate:'',decision:'',nextStep:'Diseñar framework de prompts',risk:'Medio',notes:''},
+  {id:uid(),layer:'PROMPT_ENGINEERING',file:'PROMPT_REGISTRY.md',version:'v0.0',status:'backlog',owner:'Prompt Layer',reviewDate:'',decision:'',nextStep:'Crear registry de prompts validados',risk:'Medio',notes:''},
+  {id:uid(),layer:'PROJECTS',file:'PROJECT_REGISTRY.md',version:'v0.0',status:'backlog',owner:'Projects Layer',reviewDate:'',decision:'',nextStep:'Definir estructura de gestión de proyectos',risk:'Bajo',notes:''},
+  {id:uid(),layer:'FINANCE-OS',file:'FINANCE_FRAMEWORK.md',version:'v0.0',status:'backlog',owner:'Finance Layer',reviewDate:'',decision:'',nextStep:'Diseñar framework financiero',risk:'Alto',notes:'Capa pendiente de inicio'},
+];
+const D_DECS=[
+  {id:uid(),date:'2026-05-23',decision:'CORE queda validado como primera versión v0.1 para auditoría fundacional',context:'Revisión inicial de los 5 documentos fundacionales del sistema LIFE-OS',impact:'Alto — establece la base arquitectónica del sistema completo',affectedFile:'CORE/*',status:'validated',nextAction:'Proceder con diseño de capa RUNTIME'}
+];
+const D_CHECK=[
+  {id:uid(),text:'Verificar que CORE v0.1 está completamente documentado',checked:true,timestamp:'2026-05-23 00:00'},
+  {id:uid(),text:'Crear estructura RUNTIME/DECISIONS',checked:false,timestamp:''},
+  {id:uid(),text:'Crear estructura RUNTIME/CHECKPOINTS',checked:false,timestamp:''},
+  {id:uid(),text:'Definir owner semántico para cada capa',checked:false,timestamp:''},
+  {id:uid(),text:'Establecer primer checkpoint del sistema',checked:false,timestamp:''},
+  {id:uid(),text:'Diseñar AGENT_REGISTRY inicial',checked:false,timestamp:''},
+];
+
+// ---- STATE ----
+let S={schemaVersion:VER,meta:{...D_META},sprint:{...D_SPRINT},documents:[],decisions:[],checklist:[],burnHistory:[]};
+
+// ---- PERSISTENCE ----
+let _st=null;
+function sched(){
+  document.getElementById('saveLbl').textContent='SAVING...';
+  clearTimeout(_st);_st=setTimeout(save,600);
+}
+function save(){
+  try{
+    S.lastSaved=now();
+    localStorage.setItem(KEY,JSON.stringify(S));
+    document.getElementById('saveLbl').textContent='SAVED';
+    const el=document.getElementById('lastSaved');
+    if(el)el.textContent='Guardado: '+S.lastSaved;
+  }catch(e){toast('Error al guardar','err')}
+}
+function load(){
+  try{
+    const r=localStorage.getItem(KEY);
+    if(!r)return false;
+    const p=JSON.parse(r);
+    if(!p||typeof p!=='object')return false;
+    S={...S,...p,
+      meta:{...D_META,...(p.meta||{})},
+      sprint:{...D_SPRINT,...(p.sprint||{})},
+      documents:Array.isArray(p.documents)?p.documents:D_DOCS.map(d=>({...d,id:uid()})),
+      decisions:Array.isArray(p.decisions)?p.decisions:D_DECS.map(d=>({...d,id:uid()})),
+      checklist:Array.isArray(p.checklist)?p.checklist:D_CHECK.map(d=>({...d,id:uid()})),
+      burnHistory:Array.isArray(p.burnHistory)?p.burnHistory:[],
+    };
+    return true;
+  }catch(e){return false}
+}
+
+// ---- NAVIGATION ----
+const SECS=['exec','scrum','reg','sprint','check','dec','burn','exp'];
+function go(id){
+  SECS.forEach(s=>{
+    document.getElementById('s-'+s)?.classList.toggle('on',s===id);
+  });
+  document.querySelectorAll('.nb').forEach((b,i)=>b.classList.toggle('on',SECS[i]===id));
+  if(id==='exec')renderExec();
+  if(id==='scrum')renderScrum();
+  if(id==='reg')renderReg();
+  if(id==='sprint')renderSprint();
+  if(id==='check')renderCheck();
+  if(id==='dec')renderDec();
+  if(id==='burn')setTimeout(renderCharts,60);
+  if(id==='exp')refreshSnap();
+}
+
+// ---- META ----
+function upMeta(k,v){S.meta[k]=v;sched()}
+
+// ---- STATS ----
+function stats(){
+  const d=S.documents;
+  const total=d.length,reviewed=d.filter(x=>x.status==='reviewed').length,
+    blocked=d.filter(x=>x.status==='blocked').length,
+    inRev=d.filter(x=>x.status==='in-review').length,
+    pending=d.filter(x=>['backlog','to-review'].includes(x.status)).length,
+    pct=total>0?Math.round((reviewed/total)*100):0;
+  return{total,reviewed,blocked,inRev,pending,decisions:S.decisions.length,pct};
+}
+
+// ---- EXECUTIVE ----
+function renderExec(){
+  const s=stats();
+  const cards=[
+    {l:'Total Docs',v:s.total,sub:'en registry',c:''},
+    {l:'Revisados',v:s.reviewed,sub:'completados',c:'tg'},
+    {l:'Pendientes',v:s.pending,sub:'backlog + por revisar',c:''},
+    {l:'En Revisión',v:s.inRev,sub:'en progreso',c:'ty'},
+    {l:'Bloqueados',v:s.blocked,sub:'requieren acción',c:'tr'},
+    {l:'Decisiones',v:s.decisions,sub:'registradas',c:'tb'},
+  ];
+  document.getElementById('execCards').innerHTML=cards.map(c=>`
+    <div class="card"><div class="cl">${esc(c.l)}</div><div class="cv ${c.c}">${c.v}</div><div class="cs">${c.sub}</div></div>
+  `).join('');
+  const pb=document.getElementById('epb');
+  if(pb){pb.style.width=s.pct+'%';pb.className='pbf'+(s.pct===100?' done':s.blocked>2?' crit':'')}
+  const pl=document.getElementById('eplbl');
+  if(pl)pl.textContent=`${s.pct}% — ${s.reviewed} de ${s.total} revisados`;
+  const layers=['CORE','RUNTIME','AGENTS','PROMPT_ENGINEERING','PROJECTS','FINANCE-OS'];
+  document.getElementById('eLayer').innerHTML=layers.map(lay=>{
+    const ld=S.documents.filter(d=>d.layer===lay);
+    const r=ld.filter(d=>d.status==='reviewed').length,t=ld.length,p=t>0?Math.round((r/t)*100):0;
+    const bl=ld.some(d=>d.status==='blocked');
+    return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+      <div style="width:115px;font-size:10px;color:var(--t1)">${esc(lay)}</div>
+      <div style="flex:1"><div class="pbw" style="margin:0"><div class="pbf${bl?' crit':''}" style="width:${p}%"></div></div></div>
+      <div style="width:55px;font-size:10px;color:var(--t2);text-align:right">${r}/${t} (${p}%)</div>
+    </div>`;
+  }).join('');
+  document.getElementById('eSys').innerHTML=`
+    <div class="g3">
+      <div class="card"><div class="cl">Objetivo Sprint</div><div style="font-size:12px;color:var(--t0);margin-top:6px">${esc(S.sprint.goal)||'<span class="td">No definido</span>'}</div></div>
+      <div class="card"><div class="cl">Decisiones Recientes</div>${S.decisions.slice(-3).reverse().map(d=>`
+        <div style="font-size:11px;color:var(--t1);border-left:2px solid var(--blue);padding-left:7px;margin-top:6px">
+          <div style="color:var(--t2);font-size:10px">${esc(d.date)}</div><div>${esc(d.decision)}</div>
+        </div>`).join('')||'<div class="td" style="font-size:11px;margin-top:6px">Sin decisiones</div>'}</div>
+      <div class="card"><div class="cl">Checklist Continuidad</div>${(()=>{
+        const done=S.checklist.filter(i=>i.checked).length,t=S.checklist.length;
+        return`<div class="cv tb" style="font-size:22px">${done}/${t}</div>
+               <div class="pbw"><div class="pbf" style="width:${t>0?Math.round((done/t)*100):0}%"></div></div>`;
+      })()}</div>
+    </div>`;
+  const ls=document.getElementById('lastSaved');
+  if(ls&&S.lastSaved)ls.textContent='Guardado: '+S.lastSaved;
+}
+
+// ---- SCRUM BOARD ----
+const COLS=[
+  {id:'backlog',lbl:'Backlog',cls:'col-bl'},
+  {id:'to-review',lbl:'Por Revisar',cls:'col-tr'},
+  {id:'in-review',lbl:'En Revisión',cls:'col-ir'},
+  {id:'reviewed',lbl:'Revisado',cls:'col-rv'},
+  {id:'blocked',lbl:'Bloqueado',cls:'col-bk'},
+];
+function renderScrum(){
+  document.getElementById('board').innerHTML=COLS.map(col=>{
+    const docs=S.documents.filter(d=>d.status===col.id);
+    return`<div class="bcol ${col.cls}">
+      <div class="bch"><span>${col.lbl}</span><span class="bcc">${docs.length}</span></div>
+      ${docs.map(doc=>`
+        <div class="bcard">
+          <div class="bc-layer">${esc(doc.layer)}</div>
+          <div class="bc-name">${esc(doc.file)}</div>
+          <div class="bc-ver">${esc(doc.version)}${doc.owner?' · '+esc(doc.owner):''}</div>
+          ${doc.nextStep?`<div class="bc-next">${esc(doc.nextStep)}</div>`:''}
+          <select class="bc-sel" onchange="chgStatus('${doc.id}',this.value)">
+            ${COLS.map(c=>`<option value="${c.id}"${doc.status===c.id?' selected':''}>${c.lbl}</option>`).join('')}
+          </select>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+function chgStatus(id,st){
+  const d=S.documents.find(x=>x.id===id);
+  if(!d)return;
+  d.status=st;
+  if(st==='reviewed'&&!d.reviewDate)d.reviewDate=S.meta.currentDate||today();
+  sched();renderScrum();renderExec();
+}
+function addDocPrompt(){
+  const f=prompt('Nombre del archivo (ej: NUEVO.md):');if(!f?.trim())return;
+  const l=prompt('Capa (CORE/RUNTIME/AGENTS/PROMPT_ENGINEERING/PROJECTS/FINANCE-OS):','RUNTIME');if(!l)return;
+  S.documents.push({id:uid(),layer:l.trim().toUpperCase(),file:f.trim(),version:'v0.0',status:'backlog',owner:'',reviewDate:'',decision:'',nextStep:'',risk:'',notes:''});
+  sched();renderScrum();renderExec();toast('Documento agregado al backlog');
+}
+
+// ---- REGISTRY ----
+function filteredDocs(){
+  const txt=(document.getElementById('fTxt')?.value||'').toLowerCase();
+  const lay=document.getElementById('fLayer')?.value||'';
+  const st=document.getElementById('fStatus')?.value||'';
+  return S.documents.filter(d=>{
+    if(lay&&d.layer!==lay)return false;
+    if(st&&d.status!==st)return false;
+    if(txt&&!d.file.toLowerCase().includes(txt)&&!d.notes.toLowerCase().includes(txt)&&!d.layer.toLowerCase().includes(txt))return false;
+    return true;
+  });
+}
+const LAYERS=['CORE','RUNTIME','AGENTS','PROMPT_ENGINEERING','PROJECTS','FINANCE-OS'];
+function renderReg(){
+  const docs=filteredDocs();
+  document.getElementById('regBody').innerHTML=docs.map(d=>`<tr>
+    <td><select class="ts" onchange="upDoc('${d.id}','layer',this.value)">${LAYERS.map(l=>`<option value="${l}"${d.layer===l?' selected':''}>${l}</option>`).join('')}</select></td>
+    <td><input class="te" value="${esc(d.file)}" onchange="upDoc('${d.id}','file',this.value)" style="min-width:120px"></td>
+    <td><input class="te" value="${esc(d.version)}" onchange="upDoc('${d.id}','version',this.value)" style="width:50px;min-width:50px"></td>
+    <td><select class="ts" onchange="upDoc('${d.id}','status',this.value)">${COLS.map(c=>`<option value="${c.id}"${d.status===c.id?' selected':''}>${c.lbl}</option>`).join('')}</select></td>
+    <td><input class="te" value="${esc(d.owner)}" onchange="upDoc('${d.id}','owner',this.value)" style="min-width:100px"></td>
+    <td><input class="te" type="date" value="${esc(d.reviewDate)}" onchange="upDoc('${d.id}','reviewDate',this.value)" style="min-width:110px"></td>
+    <td><input class="te" value="${esc(d.decision)}" onchange="upDoc('${d.id}','decision',this.value)" style="min-width:130px"></td>
+    <td><input class="te" value="${esc(d.nextStep)}" onchange="upDoc('${d.id}','nextStep',this.value)" style="min-width:120px"></td>
+    <td><input class="te" value="${esc(d.risk)}" onchange="upDoc('${d.id}','risk',this.value)" style="width:60px;min-width:60px"></td>
+    <td><input class="te" value="${esc(d.notes)}" onchange="upDoc('${d.id}','notes',this.value)" style="min-width:110px"></td>
+    <td><button class="dx" onclick="delDoc('${d.id}')">×</button></td>
+  </tr>`).join('');
+}
+function upDoc(id,k,v){
+  const d=S.documents.find(x=>x.id===id);
+  if(!d)return;
+  d[k]=v;
+  if(k==='status'&&v==='reviewed'&&!d.reviewDate)d.reviewDate=S.meta.currentDate||today();
+  sched();
+  if(k==='status'||k==='layer')renderReg();
+}
+function delDoc(id){
+  if(!confirm('¿Eliminar este documento del registry?'))return;
+  S.documents=S.documents.filter(x=>x.id!==id);
+  sched();renderReg();renderExec();
+}
+function addDocRow(){
+  S.documents.push({id:uid(),layer:'RUNTIME',file:'NUEVO.md',version:'v0.0',status:'backlog',owner:'',reviewDate:'',decision:'',nextStep:'',risk:'',notes:''});
+  sched();renderReg();toast('Fila agregada');
+}
+
+// ---- SPRINT ----
+function renderSprint(){
+  const sp=S.sprint;
+  const map={spGoal:'goal',spDone:'doneDefinition',spDur:'duration',spPri:'priority',spDel:'deliverables',spRisk:'risks',spDebt:'operationalDebt'};
+  Object.entries(map).forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.value=sp[k]||'';});
+}
+function saveSprint(){
+  const map={spGoal:'goal',spDone:'doneDefinition',spDur:'duration',spPri:'priority',spDel:'deliverables',spRisk:'risks',spDebt:'operationalDebt'};
+  Object.entries(map).forEach(([id,k])=>{const el=document.getElementById(id);if(el)S.sprint[k]=el.value;});
+  sched();toast('Sprint planning guardado');
+}
+
+// ---- CHECKLIST ----
+function renderCheck(){
+  const done=S.checklist.filter(i=>i.checked).length,t=S.checklist.length;
+  document.getElementById('clProg').textContent=`${done}/${t} completados`;
+  document.getElementById('clItems').innerHTML=S.checklist.map(item=>`
+    <div class="ci${item.checked?' ck':''}">
+      <input type="checkbox"${item.checked?' checked':''} onchange="togCI('${item.id}',this.checked)">
+      <span class="ci-txt${item.checked?' ck-t':''}">${esc(item.text)}</span>
+      ${item.timestamp?`<span class="ci-ts">${esc(item.timestamp)}</span>`:''}
+      <button class="ci-del" onclick="delCI('${item.id}')">×</button>
+    </div>`).join('');
+}
+function togCI(id,v){
+  const i=S.checklist.find(x=>x.id===id);
+  if(i){i.checked=v;i.timestamp=v?now():'';sched();renderCheck();}
+}
+function delCI(id){S.checklist=S.checklist.filter(x=>x.id!==id);sched();renderCheck();}
+function addCI(){
+  const el=document.getElementById('clNew');
+  const t=el?.value?.trim();if(!t)return;
+  S.checklist.push({id:uid(),text:t,checked:false,timestamp:''});
+  el.value='';sched();renderCheck();
+}
+
+// ---- DECISIONS ----
+function renderDec(){
+  document.getElementById('decBody').innerHTML=S.decisions.map(d=>`<tr>
+    <td><input class="te" type="date" value="${esc(d.date)}" onchange="upDec('${d.id}','date',this.value)" style="min-width:110px"></td>
+    <td><input class="te" value="${esc(d.decision)}" onchange="upDec('${d.id}','decision',this.value)" style="min-width:190px"></td>
+    <td><input class="te" value="${esc(d.context)}" onchange="upDec('${d.id}','context',this.value)" style="min-width:140px"></td>
+    <td><input class="te" value="${esc(d.impact)}" onchange="upDec('${d.id}','impact',this.value)" style="min-width:100px"></td>
+    <td><input class="te" value="${esc(d.affectedFile)}" onchange="upDec('${d.id}','affectedFile',this.value)" style="min-width:90px"></td>
+    <td><select class="ts" onchange="upDec('${d.id}','status',this.value)">${['draft','validated','implemented','deprecated'].map(s=>`<option value="${s}"${d.status===s?' selected':''}>${s}</option>`).join('')}</select></td>
+    <td><input class="te" value="${esc(d.nextAction)}" onchange="upDec('${d.id}','nextAction',this.value)" style="min-width:120px"></td>
+    <td><button class="dx" onclick="delDec('${d.id}')">×</button></td>
+  </tr>`).join('');
+}
+function upDec(id,k,v){const d=S.decisions.find(x=>x.id===id);if(d){d[k]=v;sched();}}
+function delDec(id){if(!confirm('¿Eliminar esta decisión?'))return;S.decisions=S.decisions.filter(x=>x.id!==id);sched();renderDec();}
+function addDecRow(){
+  S.decisions.push({id:uid(),date:S.meta.currentDate||today(),decision:'',context:'',impact:'',affectedFile:'',status:'draft',nextAction:''});
+  sched();renderDec();toast('Decisión agregada');
+}
+
+// ---- CHARTS (pure canvas, no libs) ----
+function renderCharts(){rStatusChart();rLayerChart();rBurnChart();}
+
+function rStatusChart(){
+  const cv=document.getElementById('cStatus');if(!cv)return;
+  const W=cv.parentElement.clientWidth-28||380,H=200;
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#131922';ctx.fillRect(0,0,W,H);
+  const counts={backlog:0,'to-review':0,'in-review':0,reviewed:0,blocked:0};
+  S.documents.forEach(d=>{if(counts[d.status]!==undefined)counts[d.status]++;});
+  const colors={backlog:'#243048','to-review':'#0d3050','in-review':'#4a3a00',reviewed:'#0d3d20',blocked:'#4a1a18'};
+  const fgcol={backlog:'#8aabcc','to-review':'#6ab3d5','in-review':'#e6b800',reviewed:'#7dcea0',blocked:'#f1948a'};
+  const labels={backlog:'Backlog','to-review':'Por Rev.','in-review':'En Rev.',reviewed:'Revisado',blocked:'Bloqueado'};
+  const keys=Object.keys(counts);
+  const bW=Math.floor((W-50)/keys.length)-6;
+  const maxV=Math.max(...Object.values(counts),1);
+  const maxH=H-50;
+  keys.forEach((k,i)=>{
+    const v=counts[k],bH=Math.max(v>0?4:0,Math.floor((v/maxV)*maxH));
+    const x=25+i*(bW+6),y=H-35-bH;
+    ctx.fillStyle=colors[k];ctx.fillRect(x,y,bW,bH);
+    ctx.fillStyle=fgcol[k];ctx.font='bold 12px Consolas,monospace';ctx.textAlign='center';
+    if(v>0)ctx.fillText(v,x+bW/2,y-5);
+    ctx.fillStyle='#7a8eaa';ctx.font='9px Consolas,monospace';
+    ctx.fillText(labels[k],x+bW/2,H-10);
+  });
+}
+
+function rLayerChart(){
+  const cv=document.getElementById('cLayer');if(!cv)return;
+  const W=cv.parentElement.clientWidth-28||380,H=200;
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#131922';ctx.fillRect(0,0,W,H);
+  const layers=['CORE','RUNTIME','AGENTS','PROMPT_ENG','PROJECTS','FIN-OS'];
+  const layerKeys=['CORE','RUNTIME','AGENTS','PROMPT_ENGINEERING','PROJECTS','FINANCE-OS'];
+  const lcols=['#3a7bd5','#2ecc71','#8e44ad','#e6b800','#17a589','#e74c3c'];
+  const bH=Math.floor((H-30)/layers.length)-3;
+  const maxW=W-160;
+  layers.forEach((lbl,i)=>{
+    const docs=S.documents.filter(d=>d.layer===layerKeys[i]);
+    const rev=docs.filter(d=>d.status==='reviewed').length,tot=docs.length;
+    const pct=tot>0?rev/tot:0;
+    const bw=Math.max(tot>0?2:0,Math.floor(pct*maxW));
+    const y=15+i*(bH+3);
+    ctx.fillStyle='#1a2233';ctx.fillRect(130,y,maxW,bH);
+    ctx.fillStyle=lcols[i];if(bw>0)ctx.fillRect(130,y,bw,bH);
+    ctx.fillStyle='#c9d5ea';ctx.font='10px Consolas,monospace';ctx.textAlign='right';
+    ctx.fillText(lbl,124,y+bH/2+4);
+    ctx.fillStyle='#3a4f6a';ctx.textAlign='left';
+    ctx.fillText(`${rev}/${tot}`,134+maxW,y+bH/2+4);
+  });
+}
+
+function rBurnChart(){
+  const cv=document.getElementById('cBurn');if(!cv)return;
+  const W=cv.parentElement.clientWidth-28||700,H=180;
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#131922';ctx.fillRect(0,0,W,H);
+  // Record today
+  const td=today();
+  const rev=S.documents.filter(d=>d.status==='reviewed').length;
+  const tot=S.documents.length,rem=tot-rev;
+  const ei=S.burnHistory.findIndex(p=>p.date===td);
+  if(ei>=0){S.burnHistory[ei]={date:td,rem,rev,tot};}else{S.burnHistory.push({date:td,rem,rev,tot});}
+  sched();
+  const hist=S.burnHistory.slice(-30);
+  if(hist.length<2){
+    ctx.fillStyle='#7a8eaa';ctx.font='11px Consolas,monospace';ctx.textAlign='center';
+    ctx.fillText('Datos insuficientes. Vuelve mañana para ver la tendencia.',W/2,H/2);return;
+  }
+  const pL=42,pR=20,pT=18,pB=28,cW=W-pL-pR,cH=H-pT-pB;
+  const maxR=Math.max(...hist.map(p=>p.rem),1);
+  // Grid
+  ctx.strokeStyle='#1e2d47';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pT+(cH/4)*i;
+    ctx.beginPath();ctx.moveTo(pL,y);ctx.lineTo(pL+cW,y);ctx.stroke();
+    ctx.fillStyle='#3a4f6a';ctx.font='9px Consolas,monospace';ctx.textAlign='right';
+    ctx.fillText(Math.round(maxR-(maxR/4)*i),pL-4,y+3);
+  }
+  // Ideal line
+  ctx.strokeStyle='#2a3f6a';ctx.setLineDash([4,4]);ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(pL,pT+cH-(hist[0].rem/maxR)*cH);
+  ctx.lineTo(pL+cW,pT+cH);ctx.stroke();ctx.setLineDash([]);
+  // Actual line
+  ctx.strokeStyle='#3a7bd5';ctx.lineWidth=2;ctx.beginPath();
+  hist.forEach((pt,i)=>{
+    const x=pL+(i/(hist.length-1))*cW,y=pT+cH-(pt.rem/maxR)*cH;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });ctx.stroke();
+  // Dots
+  hist.forEach((pt,i)=>{
+    const x=pL+(i/(hist.length-1))*cW,y=pT+cH-(pt.rem/maxR)*cH;
+    ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle='#3a7bd5';ctx.fill();
+  });
+  // Date labels
+  ctx.fillStyle='#3a4f6a';ctx.font='9px Consolas,monospace';ctx.textAlign='center';
+  ctx.fillText(hist[0].date.slice(5),pL,H-8);
+  ctx.fillText(hist[hist.length-1].date.slice(5),pL+cW,H-8);
+  // Legend
+  ctx.fillStyle='#3a7bd5';ctx.fillRect(pL,5,18,2);
+  ctx.fillStyle='#7a8eaa';ctx.textAlign='left';ctx.font='9px Consolas,monospace';
+  ctx.fillText('Pendientes reales',pL+22,10);
+  ctx.strokeStyle='#2a3f6a';ctx.setLineDash([4,4]);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pL+130,8);ctx.lineTo(pL+148,8);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#3a4f6a';ctx.fillText('Línea ideal',pL+152,10);
+}
+
+// ---- EXPORT / IMPORT ----
+function expJSON(){
+  const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=`life_os_state_${today()}.json`;a.click();URL.revokeObjectURL(u);
+  toast('JSON exportado');
+}
+function impJSON(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const p=JSON.parse(e.target.result);
+      if(!p||typeof p!=='object')throw new Error('JSON inválido');
+      if(!confirm('¿Reemplazar el estado actual con el archivo importado?'))return;
+      S={...S,...p,
+        meta:{...D_META,...(p.meta||{})},sprint:{...D_SPRINT,...(p.sprint||{})},
+        documents:Array.isArray(p.documents)?p.documents:S.documents,
+        decisions:Array.isArray(p.decisions)?p.decisions:S.decisions,
+        checklist:Array.isArray(p.checklist)?p.checklist:S.checklist,
+        burnHistory:Array.isArray(p.burnHistory)?p.burnHistory:[],
+      };
+      save();initUI();go('exec');toast('Estado importado');
+    }catch(er){toast('Error: '+er.message,'err');}
+  };
+  r.readAsText(f);ev.target.value='';
+}
+function expMD(){
+  const s=stats(),n=new Date().toISOString().slice(0,16).replace('T',' ');
+  let md=`# LIFE-OS Dashboard — Estado del Sistema\n\n> Exportado: ${n}\n\n`;
+  md+=`## Sprint: ${S.meta.sprintName||'N/A'}\n\n**Objetivo:** ${S.sprint.goal||'No definido'}\n\n`;
+  md+=`## Resumen Ejecutivo\n\n|Métrica|Valor|\n|---|---|\n`;
+  md+=`|Total docs|${s.total}|\n|Revisados|${s.reviewed}|\n|Pendientes|${s.pending}|\n`;
+  md+=`|En revisión|${s.inRev}|\n|Bloqueados|${s.blocked}|\n|Progreso|${s.pct}%|\n|Decisiones|${s.decisions}|\n\n`;
+  md+=`## Document Registry\n\n|Capa|Archivo|Ver.|Estado|Owner|Decisión|Próx. Paso|\n|---|---|---|---|---|---|---|\n`;
+  S.documents.forEach(d=>md+=`|${d.layer}|${d.file}|${d.version}|${d.status}|${d.owner||''}|${d.decision||''}|${d.nextStep||''}|\n`);
+  md+=`\n## Decision Log\n\n|Fecha|Decisión|Estado|Impacto|\n|---|---|---|---|\n`;
+  S.decisions.forEach(d=>md+=`|${d.date}|${d.decision}|${d.status}|${d.impact||''}|\n`);
+  md+=`\n## Checklist de Continuidad\n\n`;
+  S.checklist.forEach(i=>md+=`- [${i.checked?'x':' '}] ${i.text}${i.timestamp?' _('+i.timestamp+')_':''}\n`);
+  const b=new Blob([md],{type:'text/markdown'});
+  const u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=`life_os_report_${today()}.md`;a.click();URL.revokeObjectURL(u);
+  toast('Markdown exportado');
+}
+function resetRT(){
+  if(!confirm('¿RESET COMPLETO?\n\nTodos los datos serán eliminados. Esta acción es irreversible.\n\nSe recomienda exportar JSON primero.'))return;
+  if(!confirm('Segunda confirmación: ¿Proceder con el reset?'))return;
+  localStorage.removeItem(KEY);
+  S={schemaVersion:VER,meta:{...D_META},sprint:{...D_SPRINT},
+    documents:D_DOCS.map(d=>({...d,id:uid()})),
+    decisions:D_DECS.map(d=>({...d,id:uid()})),
+    checklist:D_CHECK.map(d=>({...d,id:uid()})),
+    burnHistory:[]};
+  save();initUI();go('exec');toast('Runtime reseteado');
+}
+function refreshSnap(){
+  const el=document.getElementById('snap');if(!el)return;
+  el.textContent=JSON.stringify({
+    schemaVersion:S.schemaVersion,lastSaved:S.lastSaved,meta:S.meta,
+    sprintGoal:S.sprint.goal,docsTotal:S.documents.length,
+    decisionsTotal:S.decisions.length,checklistTotal:S.checklist.length,
+    progress:stats().pct+'%',burnPoints:S.burnHistory.length,
+  },null,2);
+}
+
+// ---- TOAST ----
+let _tt=null;
+function toast(msg,type='ok'){
+  const el=document.getElementById('toast');if(!el)return;
+  el.textContent=msg;el.style.display='block';
+  el.style.borderColor=type==='err'?'var(--red)':'var(--bda)';
+  clearTimeout(_tt);_tt=setTimeout(()=>el.style.display='none',2600);
+}
+
+// ---- INIT ----
+function initUI(){
+  const m=S.meta;
+  const hS=document.getElementById('hSprint');if(hS)hS.value=m.sprintName||'Sprint 01';
+  const hSt=document.getElementById('hStatus');if(hSt)hSt.value=m.systemStatus||'ACTIVE';
+  const hD=document.getElementById('hDate');if(hD)hD.value=m.currentDate||today();
+  const hV=document.getElementById('hVer');if(hV)hV.textContent=VER;
+}
+
+// ---- BOOT ----
+(function boot(){
+  const ok=load();
+  if(!ok){
+    S.documents=D_DOCS.map(d=>({...d,id:uid()}));
+    S.decisions=D_DECS.map(d=>({...d,id:uid()}));
+    S.checklist=D_CHECK.map(d=>({...d,id:uid()}));
+    S.meta={...D_META};S.sprint={...D_SPRINT};
+    save();
+  }
+  initUI();
+  renderExec();
+  // Seed burndown point for today
+  const td=today(),rev=S.documents.filter(d=>d.status==='reviewed').length;
+  const tot=S.documents.length,rem=tot-rev;
+  const ei=S.burnHistory.findIndex(p=>p.date===td);
+  if(ei>=0){S.burnHistory[ei]={date:td,rem,rev,tot};}else{S.burnHistory.push({date:td,rem,rev,tot});}
+  sched();
+})();
+
+window.addEventListener('resize',()=>{
+  if(document.getElementById('s-burn')?.classList.contains('on'))renderCharts();
+});
+</script>
+</body>
+</html>
