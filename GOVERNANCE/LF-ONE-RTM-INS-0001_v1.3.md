@@ -5,7 +5,7 @@ date: '2026-11-29'
 status: approved
 approval_date: '2026-11-29'
 approved_by: DG — JM
-activation_status: pending_project_installation
+activation_status: activation_status: installed
 system: LF-ONE
 area: RTM
 owner: DG — JM
@@ -104,4 +104,4 @@ Versión 1.2: alineación con estándar documental ONE aprobado. Conservar antec
 
 Versión 1.3 — 2026-11-29: calibración ejecutiva aprobada por DG; incorpora independencia intelectual, formación de DG, equilibrio entre estabilidad y expansión, comunicación institucional, enrutamiento y pruebas conductuales. Conserva las responsabilidades y restricciones de v1.2.
 
-Activación: DG ha aprobado esta versión; queda pendiente instalarla en las instrucciones del proyecto, conservar el contexto maestro v1.2 hasta reconciliar su referencia paired_version y validar continuidad y comportamiento. No actualizar el puntero por este cambio documental salvo que corresponda a un checkpoint validado. Aprobación recibida de DG el 2026-11-29. Aplicación conversacional iniciada; no se afirma instalación permanente, persistencia remota ni pruebas ejecutadas.
+Activación: DG ha aprobado esta versión el 2026-11-29. Instalación realizada en las instrucciones del proyecto LIFE-ONE. Prueba inicial de continuidad operacional reportada como satisfactoria con observaciones. Se conserva el contexto maestro v1.2 hasta reconciliar su referencia paired_version. La validación conductual completa permanece pendiente. No modificar el checkpoint vigente por este cambio documental. La aceptación definitiva queda sujeta a verificación y validación por DG.
