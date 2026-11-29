@@ -1,13 +1,10 @@
 # LIFE-ONE · Contexto activo
 
-Última apertura de bitácora: 2026-11-28 14:29 COT.
+Repositorio: jmmode/LIFE-ONE-RUNTIME | Rama: main
+Checkpoint vigente: [2026-11-28](CHECKPOINTS/2026-11-28.md)
+Identificador: LF-ONE-RTM-CHK-20261128 | Versión: 1.1 | Estado: active
+Contexto compartido: ONE-CTX-20261128-001
 
-Checkpoint vigente: [2026-11-28](CHECKPOINTS/2026-11-28.md).
+Leer el checkpoint y seleccionar el contexto pertinente. Si falla el acceso o la identidad no coincide, informar el bloqueo. Actualizar este puntero solo tras verificar el checkpoint de destino. No almacenar historial aquí.
 
-Actualizar este puntero al registrar un nuevo checkpoint. El dashboard conserva su estado local independientemente de este registro documental.
-
-## Gobernanza y continuidad — 2026-11-28
-
-Repositorio convertido a privado por Dirección. Acceso autenticado y lectura confirmados después del cambio de visibilidad. Esta actualización constituye la prueba de escritura del runtime privado. El checkpoint vigente incorpora la transición a ONE.
-
-Identificador vigente: `LF-ONE-RTM-CHK-20261128`. Leer el checkpoint antes de continuar cualquier chat autorizado; seleccionar el contexto pertinente y registrar avances significativos. Repositorio histórico conservado.
+Paquete ChatGPT: LF-ONE-RTM-CTX-0001 v1.1 y LF-ONE-RTM-INS-0001 v1.1; instalación y prueba entre chats pendientes.
