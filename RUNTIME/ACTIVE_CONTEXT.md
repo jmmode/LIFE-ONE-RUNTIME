@@ -2,9 +2,7 @@
 
 Repositorio: jmmode/LIFE-ONE-RUNTIME | Rama: main
 Checkpoint vigente: [2026-11-28](CHECKPOINTS/2026-11-28.md)
-Identificador: LF-ONE-RTM-CHK-20261128 | Versión: 1.1 | Estado: active
+Identificador: LF-ONE-RTM-CHK-20261128 | Versión: 1.2 | Estado: active
 Contexto compartido: ONE-CTX-20261128-001
-
-Leer el checkpoint y seleccionar el contexto pertinente. Si falla el acceso o la identidad no coincide, informar el bloqueo. Actualizar este puntero solo tras verificar el checkpoint de destino. No almacenar historial aquí.
-
-Paquete ChatGPT: LF-ONE-RTM-CTX-0001 v1.1 y LF-ONE-RTM-INS-0001 v1.1; instalación y prueba entre chats pendientes.
+Paquete ChatGPT: INS V1.2, CTX V1.2; activación autorizada por DG y continuidad individual validada con observaciones. Consultar checkpoint para pendientes y siguiente acción.
+Leer el checkpoint y seleccionar contexto pertinente. Si falla acceso o identidad, declarar bloqueo. Actualizar puntero solo tras verificar destino; no almacenar historial aquí.
