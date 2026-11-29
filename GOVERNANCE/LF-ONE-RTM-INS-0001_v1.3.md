@@ -5,7 +5,7 @@ date: '2026-11-29'
 status: approved
 approval_date: '2026-11-29'
 approved_by: DG — JM
-activation_status: activation_status: installed
+activation_status: installed
 system: LF-ONE
 area: RTM
 owner: DG — JM
