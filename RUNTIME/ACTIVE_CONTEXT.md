@@ -1,8 +1,8 @@
 # LIFE-ONE · Contexto activo
 
 Repositorio: jmmode/LIFE-ONE-RUNTIME | Rama: main
-Checkpoint vigente: [2026-12-01](CHECKPOINTS/2026-12-01.md)
-Identificador: LF-ONE-RTM-CHK-20261201 | Versión: 1.0 | Estado: active
+Checkpoint vigente: [2026-12-08](CHECKPOINTS/2026-12-08.md)
+Identificador: LF-ONE-RTM-CHK-20261208 | Versión: 1.0 | Estado: active
 Contexto compartido: ONE-CTX-20261128-001
 Consultar checkpoint para pendientes y siguiente acción.
 Leer el checkpoint y seleccionar contexto pertinente. Si falla acceso o identidad, declarar bloqueo. Actualizar puntero solo tras verificar destino; no almacenar historial aquí.
